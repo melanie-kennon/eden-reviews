@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add a business</h2>
+<p class="text-muted">Add any local business or place so the town can review it.</p>
+<form method="post" class="col-md-6">
+  <div class="mb-3"><label class="form-label">Business name</label><input type="text" name="name" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Category</label>
+    <select name="category" class="form-select">
+      {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="mb-3"><label class="form-label">Zip code</label><input type="text" name="zip_code" class="form-control" value="27288" required></div>
+  <div class="mb-3"><label class="form-label">Address</label><input type="text" name="address" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control"></div>
+  <div class="mb-3"><label class="form-label">Hours</label><input type="text" name="hours" class="form-control"></div>
+  <div class="mb-3"><label class="form-label">What is it?</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+  <button class="btn btn-success" type="submit">Add business</button>
+</form>
+{% endblock %}

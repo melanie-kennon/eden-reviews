@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Review {{ business.name }}</h2>
+<form method="post" class="col-md-6">
+  <div class="mb-3"><label class="form-label">Stars (1 to 5)</label>
+    <select name="rating" class="form-select">
+      <option value="5">5 — Loved it</option>
+      <option value="4">4 — Good</option>
+      <option value="3">3 — Okay</option>
+      <option value="2">2 — Not good</option>
+      <option value="1">1 — Awful</option>
+    </select>
+  </div>
+  <div class="mb-3"><label class="form-label">Title</label><input type="text" name="title" class="form-control" required></div>
+  <div class="mb-3"><label class="form-label">Your review</label><textarea name="body" class="form-control" rows="4" required></textarea></div>
+  <div class="mb-3"><label class="form-label">What is this about?</label>
+    <select name="concern" class="form-select">
+      {% for c in concerns %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-success" type="submit">Post review</button>
+</form>
+{% endblock %}

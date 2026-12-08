@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-1">Eden Reviews</h1>
+<p class="text-muted">Real talk from people in town about local businesses. Big companies ignore complaints — here the whole town sees them.</p>
+
+<form method="get" action="/" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <input type="text" name="q" class="form-control" placeholder="Search a business or place..." value="{{ q }}">
+  </div>
+  <div class="col-md-2">
+    <select name="zip" class="form-select">
+      <option value="">All zip codes</option>
+      {% for z in zips %}
+        <option value="{{ z }}" {% if zip_code == z %}selected{% endif %}>{{ z }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="category" class="form-select">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button class="btn btn-success" type="submit">Search</button>
+    <a class="btn btn-outline-success" href="/business/new">Add a business</a>
+  </div>
+</form>
+
+<div class="row">
+  <div class="col-md-8">
+    <h3>Businesses</h3>
+    {% if businesses %}
+      {% for b in businesses %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title"><a href="/business/{{ b.id }}">{{ b.name }}</a></h5>
+          <p class="mb-1"><span class="badge bg-secondary">{{ b.category }}</span> <span class="badge bg-light text-dark">{{ b.zip_code }}</span></p>
+          <p class="mb-1">{{ stars(b.avg_rating) }} {% if b.avg_rating %}<strong>{{ b.avg_rating }}</strong> ({{ b.review_count }} review{% if b.review_count != 1 %}s{% endif %}){% else %}No reviews yet{% endif %}</p>
+          <p class="card-text text-muted mb-0">{{ b.description }}</p>
+          <p class="text-muted small mb-0">{{ b.address }} · {{ b.phone }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p>No businesses match that search. <a href="/business/new">Add one</a> so the town can review it.</p>
+    {% endif %}
+  </div>
+  <div class="col-md-4">
+    <h4>Top rated in town</h4>
+    <ol>
+      {% for b in top_rated %}
+        <li><a href="/business/{{ b.id }}">{{ b.name }}</a> — {{ b.avg_rating }} ★ ({{ b.review_count }})</li>
+      {% endfor %}
+    </ol>
+    <h4>Most reviewed</h4>
+    <ol>
+      {% for b in most_reviewed %}
+        <li><a href="/business/{{ b.id }}">{{ b.name }}</a> — {{ b.review_count }} reviews</li>
+      {% endfor %}
+    </ol>
+    <h4>Recent concerns</h4>
+    <p class="text-muted small">Newest low-star reviews — the town should see these.</p>
+    {% for r in concerns %}
+      <div class="border rounded p-2 mb-2">
+        <strong>{{ r.title }}</strong> — {{ r.rating }} ★ for <a href="/business/{{ r.business_id }}">{{ r.business_name }}</a><br>
+        <span class="text-muted small">{{ r.author_name }} · {{ r.created }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

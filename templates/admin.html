@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin — moderation</h2>
+<h3 class="mt-4">Reported reviews</h3>
+{% if reported %}
+  {% for r in reported %}
+  <div class="card mb-2"><div class="card-body">
+    <strong>{{ r.title }}</strong> ({{ r.rating }} ★) for {{ r.business_name }} — {{ r.author_name }}
+    <p class="mb-1">{{ r.body }}</p>
+    <form method="post" action="/admin/review/{{ r.id }}/keep" class="d-inline"><button class="btn btn-sm btn-success" type="submit">Keep it</button></form>
+    <form method="post" action="/admin/review/{{ r.id }}/hide" class="d-inline"><button class="btn btn-sm btn-danger" type="submit">Hide it</button></form>
+  </div></div>
+  {% endfor %}
+{% else %}
+  <p>No reported reviews right now.</p>
+{% endif %}
+<h3 class="mt-4">Hidden reviews</h3>
+{% if hidden %}
+  <ul>{% for r in hidden %}<li>{{ r.title }} — {{ r.business_name }} ({{ r.author_name }})</li>{% endfor %}</ul>
+{% else %}
+  <p>Nothing hidden.</p>
+{% endif %}
+<h3 class="mt-4">All reviews ({{ all_reviews|length }})</h3>
+<ul>
+  {% for r in all_reviews %}
+    <li>{{ r.title }} — {{ r.rating }} ★ — {{ r.business_name }} — {{ r.author_name }}{% if r.hidden %} (hidden){% endif %}{% if r.reported %} (reported){% endif %}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

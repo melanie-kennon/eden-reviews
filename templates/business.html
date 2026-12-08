@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/">← Back to all businesses</a>
+<div class="card mb-3 mt-2">
+  <div class="card-body">
+    <h2>{{ business.name }}</h2>
+    <p><span class="badge bg-secondary">{{ business.category }}</span> <span class="badge bg-light text-dark">{{ business.zip_code }}</span></p>
+    <p class="mb-1">{{ stars(avg_rating) }} {% if avg_rating %}<strong>{{ avg_rating }}</strong> ({{ review_count }} review{% if review_count != 1 %}s{% endif %}){% else %}No reviews yet — be the first{% endif %}</p>
+    <p>{{ business.description }}</p>
+    <p class="text-muted mb-0">{{ business.address }} · {{ business.phone }}<br>Hours: {{ business.hours }}</p>
+  </div>
+</div>
+<a class="btn btn-success mb-3" href="/business/{{ business.id }}/review/new">Write a review</a>
+<h3>Reviews</h3>
+{% if reviews %}
+  {% for r in reviews %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5>{{ r.title }} <span class="text-warning">{{ stars(r.rating) }}</span></h5>
+      <p class="text-muted small">{{ r.author_name }} · {{ r.created }} · About: {{ r.concern }}</p>
+      <p>{{ r.body }}</p>
+      {% if r.owner_reply %}
+        <div class="bg-light border rounded p-2 mb-2"><strong>Owner reply:</strong> {{ r.owner_reply }}</div>
+      {% endif %}
+      <form method="post" action="/review/{{ r.id }}/helpful" class="d-inline">
+        <button class="btn btn-sm btn-outline-primary" type="submit">Helpful ({{ r.helpful }})</button>
+      </form>
+      <form method="post" action="/review/{{ r.id }}/report" class="d-inline">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Report this review</button>
+      </form>
+      {% if user and user.role in ('owner', 'admin') and not r.owner_reply %}
+      <form method="post" action="/review/{{ r.id }}/reply" class="mt-2">
+        <div class="input-group">
+          <input type="text" name="reply" class="form-control" placeholder="Reply as the business owner...">
+          <button class="btn btn-outline-secondary" type="submit">Reply</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p>No reviews yet for this place.</p>
+{% endif %}
+{% endblock %}
