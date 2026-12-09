@@ -109,7 +109,7 @@ def seed_users(db):
     users = [
         ("Demo Reviewer", "reviewer@eden.com", "reviewer123", "reviewer"),
         ("Demo Owner", "owner@eden.com", "owner123", "owner"),
-        ("Demo Admin", "admin@eden.com", "admin123", "admin"),
+        ("Melanie Kennon", "admin@eden.com", "admin123", "admin"),
     ]
     for name, email, password, role in users:
         db.execute(
