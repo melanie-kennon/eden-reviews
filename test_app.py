@@ -230,6 +230,23 @@ class EdenReviewsTest(unittest.TestCase):
                        b"(336) 555-"]:
             self.assertNotIn(phrase, res.data)
 
+    def test_robots_txt_allows_all_and_points_to_sitemap(self):
+        res = self.client.get("/robots.txt")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"User-agent: *", res.data)
+        self.assertIn(b"Allow: /", res.data)
+        self.assertIn(b"Sitemap: http://localhost/sitemap.xml", res.data)
+
+    def test_sitemap_lists_home_and_every_business(self):
+        res = self.client.get("/sitemap.xml")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"http://localhost/</loc>", res.data)
+        self.assertIn(b"http://localhost/business/1</loc>", res.data)
+        self.assertIn(b"http://localhost/business/70</loc>", res.data)
+        self.assertIn(b"http://localhost/register</loc>", res.data)
+        # 70 business pages + home, register, log in, add-a-business
+        self.assertEqual(res.data.count(b"<url>"), 74)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
