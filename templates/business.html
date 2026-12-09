@@ -7,7 +7,7 @@
     <p><span class="badge bg-secondary">{{ business.category }}</span> <span class="badge bg-light text-dark">{{ business.zip_code }}</span></p>
     <p class="mb-1">{{ stars(avg_rating) }} {% if avg_rating %}<strong>{{ avg_rating }}</strong> ({{ review_count }} review{% if review_count != 1 %}s{% endif %}){% else %}No reviews yet — be the first{% endif %}</p>
     <p>{{ business.description }}</p>
-    <p class="text-muted mb-0">{{ business.address }} · {{ business.phone }}<br>Hours: {{ business.hours }}</p>
+    <p class="text-muted mb-0">{{ business.address }}{% if business.phone %} · {{ business.phone }}{% endif %}{% if business.hours %}<br>Hours: {{ business.hours }}{% endif %}</p>
   </div>
 </div>
 <a class="btn btn-success mb-3" href="/business/{{ business.id }}/review/new">Write a review</a>
@@ -40,6 +40,6 @@
   </div>
   {% endfor %}
 {% else %}
-  <p>No reviews yet for this place.</p>
+  <p>No reviews yet for this place — be the first to tell the town what you think.</p>
 {% endif %}
 {% endblock %}

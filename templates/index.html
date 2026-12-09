@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1 class="mb-1">Eden Reviews</h1>
-<p class="text-muted">Real talk from people in town about local businesses. Big companies ignore complaints — here the whole town sees them.</p>
+<p class="text-muted">Real talk from people in Eden, NC — Rockingham County, zip code 27288. These are real local businesses. Big companies ignore complaints — here the whole town sees them. Reviews come from real people, so every place starts with no reviews until someone in town speaks up.</p>
 
 <form method="get" action="/" class="row g-2 mb-4">
   <div class="col-md-4">
@@ -40,7 +40,7 @@
           <p class="mb-1"><span class="badge bg-secondary">{{ b.category }}</span> <span class="badge bg-light text-dark">{{ b.zip_code }}</span></p>
           <p class="mb-1">{{ stars(b.avg_rating) }} {% if b.avg_rating %}<strong>{{ b.avg_rating }}</strong> ({{ b.review_count }} review{% if b.review_count != 1 %}s{% endif %}){% else %}No reviews yet{% endif %}</p>
           <p class="card-text text-muted mb-0">{{ b.description }}</p>
-          <p class="text-muted small mb-0">{{ b.address }} · {{ b.phone }}</p>
+          <p class="text-muted small mb-0">{{ b.address }}{% if b.phone %} · {{ b.phone }}{% endif %}</p>
         </div>
       </div>
       {% endfor %}
@@ -63,6 +63,9 @@
     </ol>
     <h4>Recent concerns</h4>
     <p class="text-muted small">Newest low-star reviews — the town should see these.</p>
+    {% if not concerns %}
+      <p class="text-muted small">No concerns yet. Be the first to speak up.</p>
+    {% endif %}
     {% for r in concerns %}
       <div class="border rounded p-2 mb-2">
         <strong>{{ r.title }}</strong> — {{ r.rating }} ★ for <a href="/business/{{ r.business_id }}">{{ r.business_name }}</a><br>

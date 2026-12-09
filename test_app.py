@@ -1,4 +1,4 @@
-"""Tests for Eden Reviews. Run with: python3 test_app.py"""
+"""Tests for Eden Reviews (real Eden, NC listings). Run with: python3 test_app.py"""
 
 import os
 import shutil
@@ -27,40 +27,78 @@ class EdenReviewsTest(unittest.TestCase):
             follow_redirects=True,
         )
 
-    def test_home_loads_with_businesses(self):
+    def post_review(self, business_id, rating=5, title="Great place",
+                    body="Really good, would go back.",
+                    concern="Service"):
+        return self.client.post(
+            f"/business/{business_id}/review/new",
+            data={"rating": str(rating), "title": title,
+                  "body": body, "concern": concern},
+            follow_redirects=True,
+        )
+
+    def test_home_loads_with_real_businesses(self):
         res = self.client.get("/")
         self.assertEqual(res.status_code, 200)
         self.assertIn(b"Eden Reviews", res.data)
-        self.assertIn(b"Maple Street Diner", res.data)
-        self.assertIn(b"Green Valley Pet Grooming", res.data)
+        self.assertIn(b"Fisherman&#39;s Galley", res.data)
+        self.assertIn(b"Walmart Supercenter", res.data)
+        self.assertIn(b"Eden Drive-In Twin", res.data)
+        # All 70 real businesses show as cards
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 70)
+
+    def test_branding_says_rockingham_county(self):
+        res = self.client.get("/")
+        self.assertIn(b"Rockingham County", res.data)
+        self.assertIn(b"Eden, NC", res.data)
+        self.assertIn(b"27288", res.data)
 
     def test_search_by_zip(self):
-        res = self.client.get("/?zip=27027")
+        res = self.client.get("/?zip=27288")
         self.assertEqual(res.status_code, 200)
-        self.assertIn(b"Green Valley Pet Grooming", res.data)
-        # Only one business card in the main list (the sidebar is unfiltered)
-        self.assertEqual(res.data.count(b'class="card mb-3"'), 1)
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 70)
+        # No listings in a nearby zip yet
+        res = self.client.get("/?zip=27289")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 0)
 
     def test_search_by_category(self):
         res = self.client.get("/?category=Restaurants")
         self.assertEqual(res.status_code, 200)
-        self.assertIn(b"Maple Street Diner", res.data)
-        self.assertIn(b"Blue Ridge Pizza Co.", res.data)
-        self.assertEqual(res.data.count(b'class="card mb-3"'), 2)
+        self.assertIn(b"Fisherman&#39;s Galley", res.data)
+        self.assertIn(b"KFC", res.data)
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 16)
+        res = self.client.get("/?category=Banks")
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 5)
+        res = self.client.get("/?category=Fitness")
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 3)
+        res = self.client.get("/?category=Entertainment")
+        self.assertIn(b"Eden Drive-In Twin", res.data)
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 1)
 
     def test_search_by_name(self):
         res = self.client.get("/?q=Pizza")
         self.assertEqual(res.status_code, 200)
-        self.assertIn(b"Blue Ridge Pizza Co.", res.data)
-        self.assertEqual(res.data.count(b'class="card mb-3"'), 1)
+        self.assertIn(b"Pizza Hut", res.data)
+        self.assertIn(b"Papa Johns Pizza", res.data)
+        self.assertEqual(res.data.count(b'class="card mb-3"'), 3)
 
-    def test_business_page_shows_average(self):
-        # Maple Street Diner: (5+5+4+3)/4 = 4.25 -> shown as 4.2
+    def test_business_page_zero_reviews(self):
+        # Fisherman's Galley starts with no reviews at all
         res = self.client.get("/business/1")
         self.assertEqual(res.status_code, 200)
-        self.assertIn(b"Maple Street Diner", res.data)
-        self.assertIn(b"4.2", res.data)
-        self.assertIn(b"Best breakfast in town", res.data)
+        self.assertIn(b"Fisherman&#39;s Galley", res.data)
+        self.assertIn(b"130 E Meadow Rd", res.data)
+        self.assertIn(b"(336) 623-2220", res.data)
+        self.assertIn(b"No reviews yet", res.data)
+        self.assertIn(b"be the first", res.data)
+
+    def test_business_page_blank_hours(self):
+        # McDonald's (id 5) has no hours listed — page must still load clean
+        res = self.client.get("/business/5")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b"McDonald", res.data)
+        self.assertNotIn(b"Hours: ", res.data)
 
     def test_business_404(self):
         res = self.client.get("/business/999")
@@ -84,18 +122,13 @@ class EdenReviewsTest(unittest.TestCase):
         self.assertIn(b"Wrong email or password", res.data)
 
     def test_post_review_updates_average(self):
-        # Oak Hill Pharmacy has one 4-star review. Add a 5-star one -> 4.5
+        # Fisherman's Galley starts at no reviews. Add a 5-star one -> 5.0
         self.login("reviewer@eden.com", "reviewer123")
-        res = self.client.post(
-            "/business/9/review/new",
-            data={"rating": "5", "title": "Great service",
-                  "body": "They always have my medicine ready fast.",
-                  "concern": "Service"},
-            follow_redirects=True,
-        )
+        res = self.post_review(1, rating=5, title="Great seafood",
+                               body="The grouper was perfect.")
         self.assertEqual(res.status_code, 200)
-        self.assertIn(b"Great service", res.data)
-        self.assertIn(b"4.5", res.data)
+        self.assertIn(b"Great seafood", res.data)
+        self.assertIn(b"5.0", res.data)
 
     def test_review_requires_login(self):
         res = self.client.post(
@@ -117,25 +150,28 @@ class EdenReviewsTest(unittest.TestCase):
         self.assertIn(b"Give 1 to 5 stars", res.data)
 
     def test_helpful_button(self):
+        self.login("reviewer@eden.com", "reviewer123")
+        self.post_review(1, title="First review here")
         res = self.client.post("/review/1/helpful", follow_redirects=True)
         self.assertEqual(res.status_code, 200)
-        # Tara's review started at 12 helpful, now 13
-        self.assertIn(b"Helpful (13)", res.data)
+        self.assertIn(b"Helpful (1)", res.data)
 
     def test_report_and_admin_hide(self):
         self.login("reviewer@eden.com", "reviewer123")
-        res = self.client.post("/review/8/report", follow_redirects=True)
+        self.post_review(1, title="Rude staff", rating=2,
+                         body="Nobody greeted us.")
+        res = self.client.post("/review/1/report", follow_redirects=True)
         self.assertIn(b"admin will check this review", res.data)
         # Admin sees it in the reported list, then hides it
         self.login("admin@eden.com", "admin123")
         res = self.client.get("/admin")
         self.assertEqual(res.status_code, 200)
-        self.assertIn(b"Best cut I have had in years", res.data)
-        res = self.client.post("/admin/review/8/hide", follow_redirects=True)
+        self.assertIn(b"Rude staff", res.data)
+        res = self.client.post("/admin/review/1/hide", follow_redirects=True)
         self.assertIn(b"Review hidden", res.data)
         # The review is gone from the business page now
-        res = self.client.get("/business/3")
-        self.assertNotIn(b"Best cut I have had in years", res.data)
+        res = self.client.get("/business/1")
+        self.assertNotIn(b"Rude staff", res.data)
 
     def test_admin_page_requires_admin(self):
         self.login("reviewer@eden.com", "reviewer123")
@@ -143,9 +179,11 @@ class EdenReviewsTest(unittest.TestCase):
         self.assertIn(b"Admins only", res.data)
 
     def test_owner_reply(self):
+        self.login("reviewer@eden.com", "reviewer123")
+        self.post_review(1, title="Nice place")
         self.login("owner@eden.com", "owner123")
         res = self.client.post(
-            "/review/2/reply",
+            "/review/1/reply",
             data={"reply": "Thanks for coming in!"},
             follow_redirects=True,
         )
@@ -154,8 +192,9 @@ class EdenReviewsTest(unittest.TestCase):
 
     def test_reviewer_cannot_reply(self):
         self.login("reviewer@eden.com", "reviewer123")
+        self.post_review(1, title="Nice place")
         res = self.client.post(
-            "/review/2/reply",
+            "/review/1/reply",
             data={"reply": "I should not be able to do this."},
             follow_redirects=True,
         )
@@ -167,7 +206,7 @@ class EdenReviewsTest(unittest.TestCase):
             "/business/new",
             data={"name": "Test Taco Truck", "category": "Restaurants",
                   "zip_code": "27288", "address": "1 Test Road, Eden, NC",
-                  "phone": "(336) 555-0100", "hours": "Daily 11am-8pm",
+                  "phone": "(336) 623-0100", "hours": "Daily 11am-8pm",
                   "description": "Tacos on wheels."},
             follow_redirects=True,
         )
@@ -175,15 +214,21 @@ class EdenReviewsTest(unittest.TestCase):
         self.assertIn(b"Test Taco Truck", res.data)
         self.assertIn(b"No reviews yet", res.data)
 
-    def test_recent_concerns_on_home(self):
+    def test_recent_concerns_empty_at_start(self):
+        # No reviews at all yet, so the concerns feed is empty — and the
+        # page must still load clean.
         res = self.client.get("/")
         self.assertIn(b"Recent concerns", res.data)
-        self.assertIn(b"Waited an hour past my time", res.data)
+        self.assertIn(b"No concerns yet", res.data)
 
-    def test_top_rated_list(self):
+    def test_no_fake_reviews_seeded(self):
+        # The whole point: real listings start empty. No seeded review
+        # text from the old fictional data may appear anywhere.
         res = self.client.get("/")
-        self.assertIn(b"Top rated in town", res.data)
-        self.assertIn(b"Green Valley Pet Grooming", res.data)
+        for phrase in [b"Maple Street Diner", b"Blue Ridge Pizza Co.",
+                       b"Green Valley Pet Grooming", b"Best breakfast in town",
+                       b"(336) 555-"]:
+            self.assertNotIn(phrase, res.data)
 
 
 if __name__ == "__main__":

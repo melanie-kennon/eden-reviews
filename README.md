@@ -1,21 +1,23 @@
-# Eden Reviews — Local Reviews for Our Town
+# Eden Reviews — Eden, NC, Rockingham County
 
 A place where anyone in town can log in and leave a review for any
-business or place in their zip code, so the whole town can see other
-people's comments and concerns about local businesses.
+business or place in Eden, NC, zip code 27288, Rockingham County, so
+the whole town can see other people's comments and concerns about
+local businesses.
 
 Big companies ignore complaints. This app makes sure everyone in town
 sees them — the good ones and the bad ones.
 
-**This is a DEMO.** All businesses, people and reviews are fictional
-sample data only. No real Eden business names are used, and no review
-here is about a real business. There are no real payments and no card
-fields anywhere in this project.
+**The listings are real.** 70 real Eden businesses, with real names,
+real addresses and real phone numbers, checked on Places. There are
+no made-up businesses and no made-up reviews here. Every listing
+starts with no reviews until a real person in town reviews it. There
+are no real payments and no card fields anywhere in this project.
 
 ## What it does
 
-- **Search by zip code, category, or name** — start with 27288 (Eden, NC)
-  and nearby zips 27289 and 27027
+- **Search by zip code, category, or name** — Eden, NC 27288,
+  Rockingham County, is front and center
 - **Business pages** — star average, full review list, hours and contact
 - **Leave a review** — 1 to 5 stars, a title, a written review, and what
   the review is about (food, service, cleanliness, price, wait time,
@@ -36,25 +38,25 @@ fields anywhere in this project.
 | Business owner | owner@eden.com | owner123 |
 | Admin | admin@eden.com | admin123 |
 
-## Sample data (all fictional)
+## Real listings (70 businesses in 27288)
 
-10 Eden-area businesses and 25 reviews:
+| Category | How many | Some of them |
+|---|---|---|
+| Restaurants | 16 | Fisherman's Galley, Hardee's, Biscuitville, KFC, Bojangles, Cook Out, Pizza Hut, Papa Johns |
+| Grocery | 4 | Walmart Supercenter, Food Lion, Goraya Food Land, Well Nourished Market |
+| Auto | 7 | Advance Auto Parts, AutoZone, O'Reilly Auto Parts, NAPA, Chatman's Garage |
+| Salons | 6 | Lily Nails, Red Nails, Capelli Salon, Platinum Kutz, K & P Hair and More |
+| Health | 5 | Walgreens, Eden Drug, Joe Chandler Pharmacy, Carolina QuickCare |
+| Home | 4 | Tractor Supply Co., Harbor Freight, H & B Hardware, Eden Lawnmower |
+| Shops | 8 | Dollar General, Dollar Tree, Family Dollar, Roses, Salvation Army Store |
+| Services | 8 | Bubble Palace Laundry, Quality Cleaners, Happy Tails Pet Salon, Eden Inn Motel |
+| Banks | 5 | Truist, Wells Fargo, HomeTrust Bank, Carter Bank and Trust |
+| Gas | 3 | Citgo, Shell, One Stop Shop |
+| Fitness | 3 | Planet Fitness, Eden Family YMCA, Fitness For Women |
+| Entertainment | 1 | Eden Drive-In Twin |
 
-| Business | Category | Stars | Reviews |
-|---|---|---|---|
-| Green Valley Pet Grooming | Services | 5.0 | 2 |
-| The Corner Barber Shop | Salons | 4.7 | 3 |
-| Blue Ridge Pizza Co. | Restaurants | 4.7 | 3 |
-| Pine Hollow Hardware | Home | 4.5 | 2 |
-| Maple Street Diner | Restaurants | 4.2 | 4 |
-| Oak Hill Pharmacy | Health | 4.0 | 1 |
-| Cedar Creek Auto Shop | Auto | 3.7 | 3 |
-| Eden Fresh Market | Grocery | 3.5 | 2 |
-| Willow Bend Salon & Spa | Salons | 3.0 | 3 |
-| Sunny Day Laundromat | Services | 2.5 | 2 |
-
-Star averages are worked out from the reviews themselves, so they
-always match.
+A blank phone number or hours on a listing means Places did not list
+one — nothing was guessed.
 
 ## How to run it in PyCharm (on a Mac)
 
@@ -75,7 +77,7 @@ always match.
 6. To stop it, press **Ctrl+C** in the Terminal.
 
 The database file `eden_reviews.db` is created automatically on the
-first run. To start over with the fresh sample data, stop the app,
+first run. To start over with the fresh listings, stop the app,
 delete `eden_reviews.db`, and run it again.
 
 ## Files
@@ -84,6 +86,7 @@ delete `eden_reviews.db`, and run it again.
 - `templates/` — the pages
 - `requirements.txt` — Flask only
 - `test_app.py` — automatic tests (run with `python3 test_app.py`)
+- `docs/index.html` — the public landing page for this app
 
 ## Tests
 
@@ -93,11 +96,11 @@ Run the checks with:
 python3 test_app.py
 ```
 
-They test: the home page and search by zip, category and name, business
-pages with the right star average, signing up and logging in, posting
-a review (and the average changing), marking a review helpful, reporting
-a review, the admin hiding a reported review, owner replies, and adding
-a new business.
+They test: the home page and Rockingham County branding, search by
+zip, category and name, business pages with no reviews yet, signing
+up and logging in, posting a review (and the average changing),
+marking a review helpful, reporting a review, the admin hiding a
+reported review, owner replies, and adding a new business.
 
 ## Built by
 
